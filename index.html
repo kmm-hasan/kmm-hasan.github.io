@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K M Mehedi Hasan | Data Analyst &amp; Reporting Automation</title>
+<meta name="description" content="Portfolio of K M Mehedi Hasan, a Cardiff-based data analyst who automates reporting with Excel, Power Automate, Power Apps, SQL and AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0f2742; --navy-2:#173a5e; --teal:#0e9f8e; --teal-soft:#e6f6f3;
+    --ink:#14202e; --muted:#566476; --line:#cfd8e3; --bg:#f6f8fb; --white:#ffffff;
+    --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:16px}
+  a{color:var(--teal);text-decoration:none}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+
+  /* Nav */
+  header.nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  header.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;color:var(--navy);font-size:18px;letter-spacing:-.2px}
+  .logo span{color:var(--teal)}
+  nav a{color:var(--ink);font-weight:600;font-size:14px;margin-left:24px}
+  nav a:hover{color:var(--teal)}
+
+  /* Hero */
+  .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:80px 0 72px}
+  .tag{display:inline-block;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;margin-bottom:22px}
+  .tag .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ee0b8;margin-right:8px;vertical-align:middle}
+  .hero h1{font-size:clamp(32px,5vw,52px);line-height:1.12;font-weight:800;letter-spacing:-1px;max-width:820px}
+  .hero h1 em{font-style:normal;color:#5fe3c8}
+  .hero p.lead{font-size:clamp(17px,2vw,19px);color:#d6e2ee;max-width:700px;margin-top:20px}
+  .btns{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:700;font-size:15px;border:2px solid transparent}
+  .btn.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .btn.primary:hover{background:#0b8577}
+  .btn.ghost{color:#fff;border-color:rgba(255,255,255,.6)}
+  .btn.ghost:hover{background:rgba(255,255,255,.1)}
+
+  /* Stats */
+  .stats{margin-top:-40px}
+  .stats .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .stat{background:var(--white);border:1.5px solid var(--line);border-radius:var(--radius);padding:22px 20px;box-shadow:0 6px 18px rgba(15,39,66,.07)}
+  .stat b{display:block;font-size:32px;font-weight:800;color:var(--navy);letter-spacing:-.5px}
+  .stat span{font-size:14px;color:var(--muted);font-weight:600}
+
+  /* Sections */
+  section{padding:72px 0 0}
+  .eyebrow{color:var(--teal);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:1.2px}
+  h2{font-size:clamp(26px,3.4vw,34px);font-weight:800;color:var(--navy);letter-spacing:-.5px;margin:6px 0 10px}
+  .sub{color:var(--muted);max-width:720px;margin-bottom:32px}
+
+  /* Projects */
+  .projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+  .card{background:var(--white);border:1.5px solid var(--line);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s,border-color .15s}
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(15,39,66,.1);border-color:var(--teal)}
+  .card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .icon{width:42px;height:42px;border-radius:10px;background:var(--teal-soft);display:grid;place-items:center;font-size:20px}
+  .badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .badge.live{border-color:var(--teal);color:var(--teal);background:var(--teal-soft)}
+  .card h3{font-size:18px;font-weight:700;color:var(--navy);line-height:1.3;margin-bottom:8px}
+  .card p{font-size:15px;color:var(--muted);flex:1}
+  .impact{margin-top:16px;padding:12px 14px;border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:6px;font-size:14px;font-weight:700;color:var(--navy)}
+  .tools{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+  .tools span{font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+  .card.soon{border-style:dashed;background:transparent}
+  .demo-btn{margin-top:16px;display:block;text-align:center;padding:11px 14px;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;font-size:14px;border:2px solid var(--navy)}
+  .demo-btn:hover{background:var(--teal);border-color:var(--teal)}
+
+  /* Skills */
+  .skills{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .skill{background:var(--white);border:1.5px solid var(--line);border-radius:var(--radius);padding:20px}
+  .skill h4{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:10px}
+  .skill ul{list-style:none}
+  .skill li{font-size:14px;color:var(--muted);padding:4px 0;border-bottom:1px dashed #e3e9f0}
+  .skill li:last-child{border-bottom:none}
+
+  /* Experience */
+  .timeline{border-left:3px solid var(--line);margin-left:8px}
+  .job{position:relative;padding:0 0 28px 28px}
+  .job::before{content:"";position:absolute;left:-10px;top:6px;width:17px;height:17px;border-radius:50%;background:var(--white);border:3px solid var(--teal)}
+  .job h3{font-size:17px;font-weight:700;color:var(--navy)}
+  .job .meta{font-size:14px;font-weight:600;color:var(--teal);margin:2px 0 6px}
+  .job p{font-size:15px;color:var(--muted);max-width:760px}
+  .edu{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+  .edu div{background:var(--white);border:1.5px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+  .edu b{color:var(--navy)}
+  .edu span{display:block;font-size:14px;color:var(--muted)}
+
+  /* Contact */
+  .contact{margin:72px 0 0;background:var(--navy);color:#fff;border-radius:16px;padding:48px;text-align:center}
+  .contact h2{color:#fff}
+  .contact p{color:#d6e2ee;max-width:600px;margin:0 auto 26px}
+  .contact .btns{justify-content:center}
+
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:36px 0}
+
+  @media (max-width:900px){
+    .stats .grid{grid-template-columns:repeat(2,1fr)}
+    .skills{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:620px){
+    nav{display:none}
+    .hero{padding:56px 0 64px}
+    .skills,.edu{grid-template-columns:1fr}
+    .contact{padding:32px 20px}
+    .projects{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="logo">Mehedi<span>.</span>Hasan</div>
+    <nav>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="padding-top:80px">
+  <div class="wrap">
+    <div class="tag"><span class="dot"></span>Data Analyst · Cardiff, UK</div>
+    <h1>I turn slow, manual reporting into <em>automated tools</em> people actually use.</h1>
+    <p class="lead">Hi, I'm K M Mehedi Hasan, a data analyst in UK food manufacturing. I build dashboards, apps and automated workflows with Excel, Power Automate, Power Apps, SQL and AI, so teams get accurate information faster and spend their time acting on it.</p>
+    <div class="btns">
+      <a class="btn primary" href="#projects">See my projects</a>
+      <a class="btn ghost" href="assets/cv.pdf" target="_blank" rel="noopener">Download CV</a>
+    </div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="wrap">
+    <div class="grid">
+      <div class="stat"><b>~6 hrs</b><span>of manual reporting saved every week</span></div>
+      <div class="stat"><b>80%+</b><span>less time spent on daily reports</span></div>
+      <div class="stat"><b>100%</b><span>automated daily risk briefing (PPT + email)</span></div>
+      <div class="stat"><b>5+</b><span>automation tools in daily use</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="eyebrow">Selected work</div>
+    <h2>Projects</h2>
+    <p class="sub">Real automation work from a busy food manufacturing site. To keep business data confidential, the live demos run on realistic synthetic data: every product, store, sample and figure is invented.</p>
+
+    <div class="projects">
+
+      <div class="card">
+        <div class="top"><div class="icon">📊</div><span class="badge live">Live demo</span></div>
+        <h3>Customer Complaints Analytics Dashboard</h3>
+        <p>An interactive dashboard that turns a complaints log into insight: KPIs against last year, SPC control charts, Pareto and change-bridge analysis, a product risk matrix, foreign-body tracking and store views. Filters and drill-downs find the root of a spike in seconds.</p>
+        <div class="impact">Fully interactive trend analysis, refreshed every weekday</div>
+        <div class="tools"><span>HTML / JavaScript</span><span>Excel</span><span>SharePoint</span><span>Data visualisation</span></div>
+        <a class="demo-btn" href="projects/complaints-dashboard.html" target="_blank" rel="noopener">Open live demo &rarr;</a>
+      </div>
+
+      <div class="card">
+        <div class="top"><div class="icon">🧪</div><span class="badge live">Live demo</span></div>
+        <h3>Listeria Monitoring Dashboard</h3>
+        <p>Replaced a multi-sheet manual update with an interactive dashboard for product and environmental swab results: fail rates against target, species breakdown, trend charts with site events, product timelines and automatic data-quality checks.</p>
+        <div class="impact">40 min → 5 min every day (87% faster)</div>
+        <div class="tools"><span>HTML / JavaScript</span><span>Excel</span><span>Food safety data</span></div>
+        <a class="demo-btn" href="projects/listeria-dashboard.html" target="_blank" rel="noopener">Open live demo &rarr;</a>
+      </div>
+
+      <div class="card">
+        <div class="top"><div class="icon">📈</div><span class="badge">Demo coming soon</span></div>
+        <h3>Automated Daily KPI Report (Tier 3)</h3>
+        <p>Previously meant opening every source report and filtering each one for the reporting date. Now one tool pulls complaints, critical incidents and non-conformances for the right date automatically and lays out the KPI summary.</p>
+        <div class="impact">45 min → under 10 min every day (~78% faster)</div>
+        <div class="tools"><span>HTML / JavaScript</span><span>Excel</span><span>KPI reporting</span></div>
+      </div>
+
+      <div class="card">
+        <div class="top"><div class="icon">⚙️</div><span class="badge">Case study coming soon</span></div>
+        <h3>Automated Daily Risk &amp; Reputation Briefing</h3>
+        <p>The 08:30 management tracker used to live only in a shared spreadsheet. A scheduled flow now builds a PowerPoint briefing from the tracker every morning, emails it to the team, and sends automatic action emails to owners.</p>
+        <div class="impact">Manual spreadsheet → fully automated PPT + action emails</div>
+        <div class="tools"><span>Power Automate</span><span>Office Scripts</span><span>PowerPoint</span><span>Outlook</span></div>
+      </div>
+
+      <div class="card">
+        <div class="top"><div class="icon">📱</div><span class="badge">Case study coming soon</span></div>
+        <h3>Non-Conformance Tracking App</h3>
+        <p>A low-code app to raise, review and close CCTV non-conformances. Raisers log issues on any device, reviewers approve them, managers respond through a form, and automatic emails chase every open action.</p>
+        <div class="impact">Paper and email chasing → one tracked, auditable workflow</div>
+        <div class="tools"><span>Power Apps</span><span>SharePoint Lists</span><span>Microsoft Forms</span><span>Power Automate</span></div>
+      </div>
+
+      <div class="card soon">
+        <div class="top"><div class="icon">🗄️</div><span class="badge">In progress</span></div>
+        <h3>Food Hygiene Ratings in Wales: Interactive Dashboard</h3>
+        <p>A personal project on open Food Standards Agency data: a single-file HTML dashboard that explores hygiene ratings by local authority and business type, with filters, trend charts and a searchable table that work in any browser.</p>
+        <div class="impact">Self-contained HTML tool built on public UK data</div>
+        <div class="tools"><span>HTML / JavaScript</span><span>Data visualisation</span><span>Open data</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="eyebrow">Toolkit</div>
+    <h2>Skills</h2>
+    <p class="sub">Microsoft tools and custom HTML dashboards, with growing SQL and AI skills. My goal is to become an expert in automation using AI and Microsoft tools.</p>
+    <div class="skills">
+      <div class="skill"><h4>Automation</h4><ul><li>Power Automate (cloud)</li><li>Power Automate Desktop (RPA)</li><li>Office Scripts</li><li>Excel automation</li></ul></div>
+      <div class="skill"><h4>Apps &amp; Data</h4><ul><li>Power Apps</li><li>SharePoint Lists</li><li>Microsoft Forms</li><li>SAP (reporting)</li></ul></div>
+      <div class="skill"><h4>Analysis &amp; BI</h4><ul><li>Excel (advanced)</li><li>SQL / Snowflake</li><li>Power BI</li><li>HTML / JS dashboards</li></ul></div>
+      <div class="skill"><h4>Business</h4><ul><li>KPI &amp; management reporting</li><li>Sales forecasting</li><li>Food safety &amp; quality data</li><li>AI tools (Copilot, Claude)</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <div class="eyebrow">Background</div>
+    <h2>Experience</h2>
+    <p class="sub">Analytics roles across manufacturing and recruitment in the UK and Bangladesh.</p>
+    <div class="timeline">
+      <div class="job">
+        <h3>Data Analyst</h3>
+        <div class="meta">UK food manufacturer · South Wales · 2024 – present</div>
+        <p>Own site food safety and quality reporting (pathogen and micro results, customer complaints, divisional KPIs) and lead the site's reporting automation projects.</p>
+      </div>
+      <div class="job">
+        <h3>Payroll Administrator (part-time)</h3>
+        <div class="meta">MACH Recruitment · UK · Oct 2022 – Aug 2024</div>
+        <p>Processed weekly payroll averaging around 11,000 paid hours a week in TMS, alongside full-time MBA study.</p>
+      </div>
+      <div class="job">
+        <h3>Assistant Manager, Sales Analytics</h3>
+        <div class="meta">Aman Cement · Bangladesh</div>
+        <p>Produced company-wide sales, forecasting and market-coverage reports for all 7 regions from SAP and Excel, and trained colleagues in Excel report automation.</p>
+      </div>
+      <div class="job">
+        <h3>MIS Executive</h3>
+        <div class="meta">LafargeHolcim Bangladesh</div>
+        <p>Delivered head-office sales reporting, forecasting and coverage analysis across 7 regions using SAP extracts and Excel models.</p>
+      </div>
+    </div>
+
+    <div class="edu">
+      <div><b>MBA Global</b><span>University of South Wales</span></div>
+      <div><b>BBA, Marketing</b><span>East West University, Bangladesh</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="contact" id="contact">
+    <h2>Let's talk</h2>
+    <p>I'm always happy to talk about data, reporting automation and how these tools were built. Get in touch and I'll walk you through any of these projects.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://www.linkedin.com/in/kmm-hasan" target="_blank" rel="noopener">Connect on LinkedIn</a>
+      <a class="btn ghost" href="https://github.com/kmm-hasan" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn ghost" href="assets/cv.pdf" target="_blank" rel="noopener">Download CV</a>
+    </div>
+  </div>
+</div>
+
+<footer>© 2026 K M Mehedi Hasan · Built with HTML, hosted on GitHub Pages</footer>
+
+</body>
+</html>
