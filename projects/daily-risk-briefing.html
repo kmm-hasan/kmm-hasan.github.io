@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automated Daily Risk &amp; Reputation Briefing | Case study</title>
+<meta name="description" content="Case study: turning a shared morning-meeting spreadsheet into an automated daily PowerPoint pack and action emails with Power Automate and Office Scripts.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1a16;--muted:#625a50;--line:#e3dcd2;--bg:#faf6f0;--card:#fff;--acc:#e0611f;--acc2:#a8410f;--soft:#fdeee3;--navy:#1f2a44}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+.hero{background:linear-gradient(125deg,#2b1a10,#6d2c0b 45%,var(--acc));color:#fff;padding:22px 0 60px;position:relative;overflow:hidden}
+.hero .clock{position:absolute;right:6%;top:30px;width:190px;height:190px;border:6px solid rgba(255,255,255,.18);border-radius:50%}
+.hero .clock::before,.hero .clock::after{content:"";position:absolute;left:50%;top:50%;background:rgba(255,255,255,.35);border-radius:4px;transform-origin:50% 100%}
+.hero .clock::before{width:6px;height:62px;margin:-62px 0 0 -3px;transform:rotate(255deg);animation:hand 60s linear infinite}
+.hero .clock::after{width:5px;height:78px;margin:-78px 0 0 -2.5px;transform:rotate(180deg);animation:hand 6s linear infinite}
+@keyframes hand{to{transform:rotate(540deg)}}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:10px;flex-wrap:wrap}
+.back{color:#fff;text-decoration:none;border:2px solid rgba(255,255,255,.6);padding:6px 12px;border-radius:9px;font-weight:700;font-size:13px}.back:hover{background:#fff;color:var(--acc2)}
+.tag{background:#fff;color:var(--acc2);font-weight:800;font-size:11.5px;padding:4px 10px;border-radius:7px;letter-spacing:.05em}
+h1{font-size:clamp(27px,4vw,42px);line-height:1.15;letter-spacing:-.7px;max-width:720px}
+.hero p{color:#fbe2d2;max-width:700px;margin-top:12px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:-34px;position:relative}
+.kpi{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 8px 20px rgba(60,30,10,.07)}
+.kpi b{display:block;font-size:24px;letter-spacing:-.4px;color:var(--acc2)}
+.kpi span{color:var(--muted);font-size:13.5px;font-weight:600}
+section{padding:46px 0 0}
+.eyebrow{color:var(--acc);font-weight:800;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase}
+h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.4px;margin:4px 0 14px}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:20px}
+.box h3{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.box ul{padding-left:20px;color:var(--muted);font-weight:500}.box li{margin:5px 0}
+.box.before h3::before{content:"✕";background:#f3dcdc;color:#b42323;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px}
+.box.after h3::before{content:"✓";background:#d8f1e2;color:#11723f;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px}
+.flow{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto}
+.flow svg{min-width:860px;width:100%;height:auto;display:block}
+.flow text{font-family:"Plus Jakarta Sans",sans-serif}
+.flow .node{opacity:0;animation:fadein .5s ease forwards}
+@keyframes fadein{to{opacity:1}}
+.flow .dash{stroke-dasharray:6 6;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-12}}
+.viewer{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+.deck{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.deckbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px}
+.deckbar button{font:800 14px "Plus Jakarta Sans",sans-serif;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;cursor:pointer}
+.deckbar button:hover{border-color:var(--acc);color:var(--acc2)}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);cursor:pointer}.dots i.on{background:var(--acc)}
+.slide{aspect-ratio:16/9;border:2px solid #1d1a16;border-radius:8px;overflow:hidden;position:relative;background:#fff;font-family:Calibri,"Segoe UI",Arial,sans-serif;container-type:inline-size}
+.slide .s{position:absolute;inset:0;padding:4.5cqw 5cqw;opacity:0;transform:translateX(20px);transition:all .35s;pointer-events:none}
+.slide .s.on{opacity:1;transform:none;pointer-events:auto}
+.s h4{font-size:3.6cqw;color:var(--navy);margin-bottom:1.6cqw}
+.s .strip{position:absolute;left:0;top:0;bottom:0;width:1.4cqw;background:var(--acc)}
+.s.title{background:linear-gradient(120deg,var(--navy),#33456e);color:#fff}
+.s.title h4{color:#fff;font-size:5.4cqw;margin-top:9cqw}.s.title p{font-size:2.3cqw;opacity:.85}
+.s table{width:100%;border-collapse:collapse;font-size:1.85cqw}
+.s th,.s td{border:1px solid #888;padding:.75cqw 1cqw;text-align:left}
+.s th{background:#d9d9d9}
+.rag{display:inline-block;width:1.8cqw;height:1.8cqw;border-radius:50%;vertical-align:middle;margin-right:.6cqw;border:1px solid #0004}
+.actbox{border:2px solid var(--acc);border-radius:6px;padding:1cqw 1.4cqw;margin-top:1.6cqw;font-size:1.85cqw}
+.actbox b{color:var(--acc2)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2cqw;margin-bottom:1.4cqw}
+.grid4 div{border:2px solid #1d1a16;border-radius:6px;padding:1cqw;font-size:1.6cqw;font-weight:700}
+.grid4 div b{display:block;font-size:3.4cqw}
+.mail{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.mail .hd{background:#f3f1ee;padding:12px 16px;font-size:13px;border-bottom:1px solid var(--line);color:var(--muted)}
+.mail .hd b{color:var(--ink)}
+.mail .bd{padding:16px;font-size:14px;font-family:Calibri,"Segoe UI",Arial,sans-serif}
+.mail .bd table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0}
+.mail .bd th,.mail .bd td{border:1px solid #999;padding:5px 7px;text-align:left}
+.mail .bd th{background:#e7e6e6}
+.att{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:700;margin-top:4px}
+.att i{background:#c43e1c;color:#fff;font-style:normal;font-size:10px;font-weight:800;padding:3px 5px;border-radius:4px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{font:700 13px "Plus Jakarta Sans",sans-serif;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tools .box p{color:var(--muted);font-weight:500;font-size:14px}
+.code{background:#1e1b18;color:#f5e6d8;border-radius:12px;padding:16px;font:500 12.5px/1.6 Consolas,"Courier New",monospace;overflow-x:auto;white-space:pre}
+.code .c{color:#a8998a}.code .k{color:#ffb27a}.code .s{color:#bfe3a1}
+.lessons{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+footer{color:var(--muted);font-size:13px;padding:40px 0 40px}
+footer a{color:var(--acc2);font-weight:800}
+@media(max-width:900px){.ba,.viewer,.tools,.lessons{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}.hero .clock{display:none}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="clock"></div><div class="wrap">
+  <div class="bar"><a class="back" href="../index.html">&larr; Portfolio</a><span class="tag">CASE STUDY · SAMPLE DATA</span></div>
+  <h1>Automated Daily Risk &amp; Reputation Briefing</h1>
+  <p>Every weekday, site managers meet at 08:30 to review food safety and quality risks across the division. I turned the shared spreadsheet behind that meeting into an automated daily PowerPoint pack, with formal minutes and action emails that go out without anyone pressing a button.</p>
+  <div class="chips"><span>Power Automate</span><span>Office Scripts</span><span>Excel Online</span><span>PowerPoint</span><span>SharePoint</span><span>Outlook</span></div>
+</div></div>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><b>0 clicks</b><span>The pack builds and sends itself every weekday</span></div>
+    <div class="kpi"><b>Every site</b><span>All site managers see the same actions and outcomes</span></div>
+    <div class="kpi"><b>Actions tracked</b><span>Owners get an email, so actions no longer sit in cell comments</span></div>
+  </div>
+
+  <section>
+    <div class="eyebrow">The problem</div>
+    <h2>A meeting that relied on one spreadsheet</h2>
+    <div class="ba">
+      <div class="box before"><h3>Before</h3><ul>
+        <li>Each site manager typed yesterday's figures into a shared Excel tracker on SharePoint before 08:30.</li>
+        <li>The meeting was run from the open spreadsheet, so anyone who missed it had nothing to look back at.</li>
+        <li>Agreed actions were left as cell comments, with no owner notified and no record of outcomes.</li>
+        <li>Mondays had to cover Friday to Sunday by hand.</li>
+      </ul></div>
+      <div class="box after"><h3>After</h3><ul>
+        <li>Managers keep using the same tracker. No new system to learn across the sites, which was key to getting it adopted.</li>
+        <li>At 09:00 every weekday a flow reads the tracker and builds a branded PowerPoint pack: a summary, then one slide per site.</li>
+        <li>The pack and formal minutes are emailed to every site manager, and each action owner gets their own email.</li>
+        <li>Monday's pack automatically covers Friday to Sunday.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">How it works</div>
+    <h2>From spreadsheet to inbox in one flow</h2>
+    <div class="flow">
+      <svg viewBox="0 0 980 230" role="img" aria-label="Flow: tracker to scheduled flow to Office Script to PowerPoint pack to emails">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8410f"/></marker></defs>
+        <g fill="none" stroke="#a8410f" stroke-width="2"><path class="dash" d="M168 90H208" marker-end="url(#ar)"/><path class="dash" d="M372 90H412" marker-end="url(#ar)"/><path class="dash" d="M576 90H616" marker-end="url(#ar)"/><path class="dash" d="M780 70H820" marker-end="url(#ar)"/><path class="dash" d="M780 110C800 110 800 175 820 175" marker-end="url(#ar)"/></g>
+        <g class="node" style="animation-delay:.05s"><rect x="10" y="40" width="158" height="100" rx="12" fill="#fff" stroke="#1d1a16" stroke-width="2"/><rect x="10" y="40" width="158" height="28" rx="12" fill="#107c41"/><rect x="10" y="56" width="158" height="12" fill="#107c41"/><text x="89" y="59" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">Excel tracker</text><text x="89" y="92" font-size="12.5" font-weight="700" text-anchor="middle">Site managers enter</text><text x="89" y="110" font-size="12.5" font-weight="700" text-anchor="middle">D-1 figures by 08:30</text><text x="89" y="128" font-size="11.5" fill="#625a50" font-weight="600" text-anchor="middle">SharePoint</text></g>
+        <g class="node" style="animation-delay:.25s"><rect x="214" y="40" width="158" height="100" rx="12" fill="#fff" stroke="#1d1a16" stroke-width="2"/><rect x="214" y="40" width="158" height="28" rx="12" fill="#0066ff"/><rect x="214" y="56" width="158" height="12" fill="#0066ff"/><text x="293" y="59" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">Scheduled flow</text><text x="293" y="92" font-size="12.5" font-weight="700" text-anchor="middle">Runs 09:00</text><text x="293" y="110" font-size="12.5" font-weight="700" text-anchor="middle">Monday to Friday</text><text x="293" y="128" font-size="11.5" fill="#625a50" font-weight="600" text-anchor="middle">Power Automate</text></g>
+        <g class="node" style="animation-delay:.45s"><rect x="418" y="40" width="158" height="100" rx="12" fill="#fff" stroke="#1d1a16" stroke-width="2"/><rect x="418" y="40" width="158" height="28" rx="12" fill="#5c2d91"/><rect x="418" y="56" width="158" height="12" fill="#5c2d91"/><text x="497" y="59" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">Office Script</text><text x="497" y="92" font-size="12.5" font-weight="700" text-anchor="middle">Reads this week's tab,</text><text x="497" y="110" font-size="12.5" font-weight="700" text-anchor="middle">picks the reporting days</text><text x="497" y="128" font-size="11.5" fill="#625a50" font-weight="600" text-anchor="middle">TypeScript</text></g>
+        <g class="node" style="animation-delay:.65s"><rect x="622" y="40" width="158" height="100" rx="12" fill="#fff" stroke="#1d1a16" stroke-width="2"/><rect x="622" y="40" width="158" height="28" rx="12" fill="#c43e1c"/><rect x="622" y="56" width="158" height="12" fill="#c43e1c"/><text x="701" y="59" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">Daily pack</text><text x="701" y="92" font-size="12.5" font-weight="700" text-anchor="middle">Summary + a slide</text><text x="701" y="110" font-size="12.5" font-weight="700" text-anchor="middle">per site + minutes</text><text x="701" y="128" font-size="11.5" fill="#625a50" font-weight="600" text-anchor="middle">PowerPoint</text></g>
+        <g class="node" style="animation-delay:.85s"><rect x="826" y="38" width="146" height="64" rx="12" fill="#fdeee3" stroke="#1d1a16" stroke-width="2"/><text x="899" y="64" font-size="12.5" font-weight="800" text-anchor="middle">Pack + minutes</text><text x="899" y="82" font-size="11.5" font-weight="600" fill="#625a50" text-anchor="middle">to all site managers</text></g>
+        <g class="node" style="animation-delay:1s"><rect x="826" y="143" width="146" height="64" rx="12" fill="#fdeee3" stroke="#1d1a16" stroke-width="2"/><text x="899" y="169" font-size="12.5" font-weight="800" text-anchor="middle">Action emails</text><text x="899" y="187" font-size="11.5" font-weight="600" fill="#625a50" text-anchor="middle">to each owner</text></g>
+        <text x="20" y="200" font-size="12" font-weight="700" fill="#625a50">Monday's run covers Friday to Sunday automatically · emails send from the team mailbox</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">The output</div>
+    <h2>A sample daily pack and email</h2>
+    <p style="color:var(--muted);font-weight:500;margin:-6px 0 14px">Click through the slides. Sites, figures and actions are invented for this example.</p>
+    <div class="viewer">
+      <div class="deck">
+        <div class="deckbar"><button id="prev" aria-label="Previous slide">&larr;</button><div class="dots" id="dots"></div><button id="next" aria-label="Next slide">&rarr;</button></div>
+        <div class="slide" id="slide"></div>
+        <div style="font-size:12.5px;color:var(--muted);font-weight:600;margin-top:8px" id="cap"></div>
+      </div>
+      <div>
+        <div class="tabs"><button class="on" data-m="0">Pack email</button><button data-m="1">Action email</button></div>
+        <div class="mail" id="mail"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Under the hood</div>
+    <h2>The core logic, simplified</h2>
+    <p style="color:var(--muted);font-weight:500;margin:-6px 0 14px">A cut-down version of the Office Script, showing how it picks the reporting days and groups the tracker by site.</p>
+    <div class="code"><span class="c">// Work out which days this run reports on: Monday covers Friday to Sunday</span>
+<span class="k">function</span> reportingDays(today: Date): Date[] {
+  <span class="k">const</span> back = today.getDay() === 1 ? [3, 2, 1] : [1];
+  <span class="k">return</span> back.map(n => <span class="k">new</span> Date(today.getTime() - n * 864e5));
+}
+
+<span class="c">// Read this week's tab and keep one row per site for those days</span>
+<span class="k">const</span> sheet = workbook.getWorksheet(weekTabName(today));
+<span class="k">const</span> rows = sheet.getUsedRange().getValues()
+  .filter(r => days.some(d => sameDay(toDate(r[COL.date]), d)));
+<span class="k">const</span> bySite = groupBy(rows, r => r[COL.site]);
+
+<span class="c">// Return slide content and actions to Power Automate as JSON</span>
+<span class="k">return</span> { summary: buildSummary(bySite), sites: buildSiteSlides(bySite), actions: collectActions(rows) };</div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Decisions that made it work</div>
+    <h2>What I learned</h2>
+    <div class="lessons">
+      <div class="box"><h3>Build on what people already use</h3><p style="color:var(--muted);font-weight:500;font-size:14px">A new app would have meant retraining every site. Keeping the tracker and automating around it got the solution adopted.</p></div>
+      <div class="box"><h3>Send after the meeting, not before</h3><p style="color:var(--muted);font-weight:500;font-size:14px">The meeting is short, so the pack goes out at 09:00 with the actions agreed in the room. That makes it the record of the meeting.</p></div>
+      <div class="box"><h3>Daily means daily</h3><p style="color:var(--muted);font-weight:500;font-size:14px">I dropped a six-week trend from the pack. The manager wanted a clear daily view with an action box per site, not more charts.</p></div>
+    </div>
+  </section>
+
+  <footer>Case study by <a href="../index.html">K M Mehedi Hasan</a>. The real solution runs inside the employer's Microsoft 365 environment. Sites, figures and names on this page are invented to show the format.</footer>
+</div>
+
+<script>
+const SITES=[
+ {n:'Site A · Ready Meals',r:'#00873e',c:2,i:0,m:'0 / 0',h:1,t:'Pass',a:[['Re-brief high-care team on hand-wash on re-entry','Hygiene Manager','Today']]},
+ {n:'Site B · Rice & Noodles',r:'#c78a00',c:5,i:1,m:'1 presumptive',h:2,t:'Pass',a:[['Hold Pilau Rice batch pending Listeria re-test','QA Manager','Today'],['Deep clean rice depositor L2 and re-swab','Hygiene Manager','Tomorrow']]},
+ {n:'Site C · Sauces',r:'#00873e',c:1,i:0,m:'0 / 0',h:0,t:'Pass',a:[]},
+ {n:'Site D · Desserts',r:'#c00000',c:7,i:2,m:'0 / 0',h:3,t:'Fail',a:[['Investigate two foreign-body complaints (plastic) on L3','Production Manager','Today'],['Re-taste chocolate pot batch after texture fail','Technical Manager','Tomorrow']]}];
+const DATE='Thursday 10 December 2026', REP='Wednesday 9 December';
+const ragName={'#00873e':'Green','#c78a00':'Amber','#c00000':'Red'};
+const slides=[
+ `<div class="s title"><h4>Risk &amp; Reputation · Daily Pack</h4><p>${DATE} · reporting on ${REP}</p><p style="margin-top:3cqw;font-size:1.9cqw">Generated automatically from the 08:30 tracker</p></div>`,
+ `<div class="s"><div class="strip"></div><h4>Division summary</h4><table><tr><th>Site</th><th>Status</th><th>Complaints</th><th>Incidents</th><th>Micro</th><th>Holds</th><th>Taste panel</th></tr>${SITES.map(s=>`<tr><td>${s.n}</td><td><span class="rag" style="background:${s.r}"></span>${ragName[s.r]}</td><td>${s.c}</td><td>${s.i}</td><td>${s.m}</td><td>${s.h}</td><td>${s.t}</td></tr>`).join('')}</table><div class="actbox"><b>${SITES.reduce((a,s)=>a+s.a.length,0)} actions</b> agreed across ${SITES.filter(s=>s.a.length).length} sites · owners emailed at 09:00</div></div>`,
+ ...SITES.map(s=>`<div class="s"><div class="strip" style="background:${s.r}"></div><h4>${s.n} <span class="rag" style="background:${s.r};width:2.6cqw;height:2.6cqw"></span></h4><div class="grid4"><div>Complaints<b>${s.c}</b></div><div>Incidents<b>${s.i}</b></div><div>Holds<b>${s.h}</b></div><div>Taste panel<b style="color:${s.t==='Fail'?'#c00000':'#00873e'}">${s.t}</b></div></div><table><tr><th>Micro results</th><td>${s.m}</td></tr><tr><th>Key risk</th><td>${s.a.length?s.a[0][0]:'No new risks raised'}</td></tr></table><div class="actbox"><b>Actions agreed</b><br>${s.a.length?s.a.map(a=>`• ${a[0]} · <i>${a[1]}</i> · due ${a[2]}`).join('<br>'):'None'}</div></div>`)];
+const slideEl=document.getElementById('slide');slideEl.innerHTML=slides.join('');
+const caps=['Title slide','Division summary: one row per site with its status','Site A slide','Site B slide','Site C slide','Site D slide'];
+let cur=0;const dots=document.getElementById('dots');dots.innerHTML=slides.map((_,i)=>`<i data-i="${i}"></i>`).join('');
+function go(i){cur=(i+slides.length)%slides.length;slideEl.querySelectorAll('.s').forEach((s,k)=>s.classList.toggle('on',k===cur));dots.querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===cur));document.getElementById('cap').textContent=`Slide ${cur+1} of ${slides.length} · ${caps[cur]}`}
+document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);dots.onclick=e=>{if(e.target.dataset.i)go(+e.target.dataset.i)};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});go(0);
+const mails=[
+ `<div class="hd"><b>From:</b> Technical Team · <b>To:</b> Site Managers (all sites)<br><b>Subject:</b> Risk &amp; Reputation daily pack · ${DATE}</div><div class="bd">Good morning all,<br><br>Please find attached today's Risk &amp; Reputation pack and minutes, covering ${REP}.<table><tr><th>Site</th><th>Status</th><th>Actions</th></tr>${SITES.map(s=>`<tr><td>${s.n}</td><td style="color:${s.r};font-weight:700">${ragName[s.r]}</td><td>${s.a.length}</td></tr>`).join('')}</table><span class="att"><i>PPT</i> RR_Daily_Pack_10-12-2026.pptx</span><br><br><span style="color:#777;font-size:12.5px">This email is sent automatically by Power Automate at 09:00 each weekday.</span></div>`,
+ `<div class="hd"><b>From:</b> Technical Team · <b>To:</b> Production Manager, Site D<br><b>Subject:</b> Action from 08:30 meeting · due today</div><div class="bd">Hi,<br><br>The following action was agreed for you at today's 08:30 Risk &amp; Reputation meeting:<table><tr><th>Action</th><td>Investigate two foreign-body complaints (plastic) on L3</td></tr><tr><th>Site</th><td>Site D · Desserts</td></tr><tr><th>Due</th><td>Today</td></tr></table>Please reply with the outcome so it can be closed at tomorrow's meeting.<br><br><span style="color:#777;font-size:12.5px">Sent automatically from the 08:30 tracker.</span></div>`];
+const mail=document.getElementById('mail');mail.innerHTML=mails[0];
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));mail.innerHTML=mails[+b.dataset.m]});
+</script>
+</body>
+</html>

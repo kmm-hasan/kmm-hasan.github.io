@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily KPI Report Builder (Tier 3) | Demo with synthetic data</title>
+<meta name="description" content="Demo of a daily Tier 3 KPI report builder: routes the morning's source files, filters every log to the reporting date and produces an email-ready report. Synthetic data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14162b;--muted:#5a5f7a;--line:#d7d9e6;--bg:#eef0f7;--card:#fff;--ind:#3b37b8;--ind2:#26238a;--lime:#a3e635;--red:#d23b3b;--amb:#e8a317;--grn:#1f9d55}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+.top{background:radial-gradient(circle at 85% 0%,#5b57e8 0,transparent 45%),linear-gradient(120deg,#16134f,var(--ind2) 50%,var(--ind));color:#fff;padding:22px 0 64px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.back{color:#fff;text-decoration:none;border:2px solid rgba(255,255,255,.6);padding:6px 12px;border-radius:9px;font-weight:700;font-size:13px}.back:hover{background:#fff;color:var(--ind2)}
+.demo{background:var(--lime);color:#1a2e05;font-weight:800;font-size:11.5px;padding:4px 10px;border-radius:7px;letter-spacing:.05em}
+h1{font-family:Sora,sans-serif;font-size:clamp(25px,3.6vw,38px);letter-spacing:-.6px}
+.top p{color:#d5d6f7;max-width:760px;margin-top:8px;line-height:1.55;font-weight:500}
+.impact{display:inline-flex;gap:10px;align-items:center;margin-top:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 14px;font-weight:700}
+.impact s{opacity:.7}.impact b{color:var(--lime);font-size:18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:-40px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 6px 18px rgba(20,22,43,.06);min-width:0}
+.card h2{font-family:Sora,sans-serif;font-size:16px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--ind);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.files{display:flex;flex-direction:column;gap:7px}
+.file{display:flex;align-items:center;gap:10px;border:1.5px dashed var(--line);border-radius:10px;padding:8px 10px;font-weight:600;font-size:13px;transition:all .3s}
+.file .ic{width:26px;height:26px;border-radius:6px;background:#e9e8fb;display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--ind);flex:none}
+.file .to{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.file.in{border-style:solid;border-color:#c9c7f3;background:#f7f7ff}
+.file.done{border-color:#86d19f;background:#effaf3}.file.done .to{color:var(--grn)}
+.file.flash{transform:translateX(6px)}
+.btn{font:700 14px Inter,sans-serif;border:none;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--ind);color:#fff;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--ind2)}.btn.ghost{background:#fff;color:var(--ind);border:1.5px solid var(--ind)}.btn.ghost:hover{background:#f1f0ff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label.f{display:block;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 5px}
+select,input[type=number],textarea{font:600 14px Inter,sans-serif;border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:52px}
+.rag{display:flex;gap:6px}.rag button{flex:1;font:800 13px Inter,sans-serif;padding:8px;border-radius:9px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.rag button[data-v=R].on{background:var(--red);border-color:var(--red);color:#fff}.rag button[data-v=A].on{background:var(--amb);border-color:var(--amb);color:#fff}.rag button[data-v=G].on{background:var(--grn);border-color:var(--grn);color:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.log{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:10px;min-height:18px}
+.out{margin-top:14px}
+.outbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.outbar h2{margin:0}
+.timer{font-weight:800;color:var(--grn);font-size:13px}
+#report{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:22px;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:#000;overflow-x:auto}
+#report h3{font-size:15px;margin:18px 0 6px;color:#000}
+#report h3:first-child{margin-top:0}
+#report table{border-collapse:collapse;width:100%;font-size:13px;margin-bottom:4px}
+#report th,#report td{border:1px solid #7f7f7f;padding:5px 8px;text-align:left;vertical-align:top}
+#report th{background:#d9d9d9;font-weight:700}
+#report td.c,#report th.c{text-align:center}
+.empty{color:#7a7f99;font-style:italic;padding:30px;text-align:center;font-family:Inter,sans-serif}
+.chartbox{border:2px solid #000;border-radius:6px;padding:8px 10px;margin-top:8px;max-width:520px}
+.chartbox .t{display:inline-block;border:2px solid #000;border-radius:5px;padding:2px 8px;font-weight:800;font-size:12.5px;margin-bottom:6px}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 10px}
+.how div{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);font-weight:500;line-height:1.5}
+.how b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+footer{color:var(--muted);font-size:12.5px;padding:18px 0 34px;line-height:1.6;font-weight:500}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;transition:transform .3s,opacity .3s;z-index:9;opacity:0}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+#report.fresh>*{animation:pop .45s ease backwards}
+@media(max-width:980px){.steps{grid-template-columns:1fr}.how{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.how{grid-template-columns:1fr}.row2{grid-template-columns:1fr}#report{padding:12px}}
+@media print{body{background:#fff}.top,.steps,.how,footer,.outbar .btns{display:none}#report{border:none;padding:0}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="bar"><a class="back" href="../index.html">&larr; Portfolio</a><span class="demo">DEMO · SYNTHETIC DATA</span></div>
+  <h1>Daily KPI Report Builder (Tier 3)</h1>
+  <p>Every morning the site's Tier 3 KPI report pulls from nine different files: complaint exports, lab results and SharePoint logs. This tool takes them all in one drop, sends each to the right section, filters everything to the reporting date and produces a report ready to paste into an email.</p>
+  <div class="impact">Report time <s>45 min</s> &rarr; <b>under 10 min</b></div>
+</div></div>
+
+<div class="wrap">
+  <div class="steps">
+    <div class="card">
+      <h2><span class="num">1</span>Drop the morning's files</h2>
+      <div class="files" id="files"></div>
+      <div style="margin-top:12px"><button class="btn" id="load">&#8682; Load sample files</button></div>
+      <div class="log" id="log">Nine sample exports are ready. No real data is used.</div>
+    </div>
+    <div class="card">
+      <h2><span class="num">2</span>Pick the date and add manual inputs</h2>
+      <label class="f" for="date">Reporting date</label>
+      <select id="date"></select>
+      <label class="f">Food quality daily score</label>
+      <div class="rag" data-k="fq"><button data-v="R">Red</button><button data-v="A">Amber</button><button data-v="G" class="on">Green</button></div>
+      <textarea id="fqd" placeholder="Key drivers">Taste panel all passed; no quality holds.</textarea>
+      <label class="f">Food safety daily score</label>
+      <div class="rag" data-k="fs"><button data-v="R">Red</button><button data-v="A" class="on">Amber</button><button data-v="G">Green</button></div>
+      <textarea id="fsd" placeholder="Key drivers">Listeria presumptive on a component, under investigation.</textarea>
+      <div class="row2">
+        <div><label class="f" for="ly">LY complaints (WTD)</label><input type="number" id="ly" value="31" min="0"></div>
+        <div><label class="f" for="mi">Missing ingredient</label><input type="number" id="mi" value="0" min="0"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="num">3</span>Build and share</h2>
+      <p style="color:var(--muted);font-weight:500;line-height:1.55;font-size:13.5px">The tool compares yesterday's and today's complaint exports to find new complaints, counts the week to date, picks out pathogen results by sample point, and extracts the day's incidents, holds, concessions and CCTV non-conformances.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn" id="build" disabled>&#9889; Build report</button>
+        <button class="btn ghost" id="copy" disabled>Copy for email</button>
+        <button class="btn ghost" id="print" disabled>Print</button>
+      </div>
+      <div class="log" id="log2">Load the files first.</div>
+    </div>
+  </div>
+
+  <div class="card out">
+    <div class="outbar"><h2 style="font-family:Sora,sans-serif;font-size:16px">Report preview</h2><span class="timer" id="timer"></span></div>
+    <div id="report"><div class="empty">Load the sample files and press <b>Build report</b> to see the output.</div></div>
+  </div>
+
+  <div class="how">
+    <div><b>One drop, nine sources</b>Each file is recognised by its columns and sent to the right section, so the order you drop them in doesn't matter.</div>
+    <div><b>New complaints, not all of them</b>Tickets are matched by ID across two exports, so only complaints new since yesterday are listed, plus week-to-date counts from Sunday.</div>
+    <div><b>Micro results by sample point</b>Finished product, component and swab results are split into confirmed and presumptive, and swabs into food-contact zones.</div>
+    <div><b>Email-ready output</b>Bordered tables in the same layout as the original Word report, copied with formatting intact for Outlook.</div>
+  </div>
+  <footer>Built by <a href="../index.html" style="color:var(--ind);font-weight:800">K M Mehedi Hasan</a> in plain HTML and JavaScript. The real tool reads Excel exports with SheetJS. This demo generates realistic synthetic files in the browser, so every product, ticket and result is invented.</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- synthetic source data (seeded, so it is the same every visit) ---------- */
+let seed=1207;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+const pick=a=>a[Math.floor(rnd()*a.length)], ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const PRODUCTS=['Chicken Tikka Masala 400g','Beef Lasagne 400g','Thai Green Curry 375g','Macaroni Cheese 400g','Cottage Pie 400g','Chicken Biryani 380g','Sweet & Sour Chicken 350g','Spaghetti Bolognese 400g','Chilli Con Carne 400g','Lamb Rogan Josh 375g','Fish Pie 400g','Butter Chicken 400g','Chicken Katsu Curry 380g','Beef Stroganoff 400g','Vegetable Korma 350g'];
+const COMPONENTS=['Cooked Basmati Rice','Pilau Rice','Diced Cooked Chicken','Bolognese Sauce','Cheese Sauce','Mashed Potato','Cooked Penne','Korma Sauce'];
+const CTYPES=[['FOOD QUALITY','Underfilled/Shortpacked',['Tray only half full, very little sauce.','Hardly any meat in the meal.','Rice portion much smaller than usual.']],['FOOD QUALITY','Tasted/Smelt Off',['Smelt sour when opened, well in date.','Strange metallic taste to the sauce.','Tasted off, so the meal was thrown away.']],['FOOD CUSTOMER COMMENTS','Did Not Meet Expectations',['Not as good as it used to be.','Looked nothing like the picture on the sleeve.','Disappointing for the price.']],['FOOD QUALITY','Packaging',['Film lid not sealed on one corner.','Sleeve torn and tray cracked.','Sauce leaked into the outer box.']],['FOOD FOREIGN BODY','FB - Plastic',['Small piece of blue plastic found in the rice.','Clear plastic strip found in the sauce.']],['FOOD FOREIGN BODY','FB - Hair',['Hair found in the sauce.','Long hair found under the film lid.']],['FOOD QUALITY','Tough/Rubbery',['Chicken pieces chewy and rubbery.','Beef very tough, could not cut it.']],['FOOD QUALITY','Raw/Undercooked',['Rice still hard after cooking as instructed.','Centre still cold after full microwave time.','Pasta undercooked and chalky.']],['FOOD CUSTOMER COMMENTS','Tasteless',['Very bland, needed a lot of seasoning.','No flavour at all in the sauce.']],['FOOD FOREIGN BODY','FB - Poultry Bone',['Bone fragment found in chicken piece.','Small sharp bone in the diced chicken.']]];
+const PATHS=['Salmonella spp.','E. coli O157','Bacillus cereus'];
+const SPECIES=['Listeria innocua','Listeria welshimeri','Listeria seeligeri','Listeria monocytogenes'];
+const ZONES=[['FC','Food contact'],['IFC','Indirect food contact'],['NFC','Non-food contact']];
+const OWNERS=['Production Manager','Hygiene Manager','QA Manager','Engineering Manager','Shift Manager','Technical Manager'];
+const DAYS=[];{const s=new Date('2026-11-29T12:00:00');for(let i=0;i<14;i++){const d=new Date(s);d.setDate(s.getDate()+i);DAYS.push(d.toISOString().slice(0,10))}}
+const iso=d=>d, nice=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+// complaints: one row per ticket, each with the date it first appeared in the export
+const TICKETS=[];let tid=70412;
+for(const d of DAYS){for(let k=ri(3,9);k>0;k--){const t=pick(CTYPES);TICKETS.push({id:'T'+(tid+=ri(3,40)),date:d,sub:t[0],cat:t[1],prod:pick(PRODUCTS),det:pick(t[2])})}}
+// lab results (ALS OOS export): only out-of-spec rows are exported
+const MICRO=[];for(const d of DAYS){
+  if(rnd()<.18)MICRO.push({date:d,point:'MANDS',test:pick(PATHS),res:'Presumptive',desc:pick(PRODUCTS)});
+  for(let k=ri(0,2);k>0;k--){const pt=rnd()<.55?'COMPONENT':'MANDS';MICRO.push({date:d,point:pt,test:'Listeria spp.',res:rnd()<.35?'Detected':'Presumptive',desc:pt==='MANDS'?pick(PRODUCTS):pick(COMPONENTS),sp:pick(SPECIES)})}
+  for(let k=ri(0,4);k>0;k--){const z=pick(ZONES);MICRO.push({date:d,point:'LISTSWAB',test:'Listeria spp.',res:'Detected',zone:z[0],code:(rnd()<.6?'DP':'PC')+ri(101,180),desc:pick(['Multihead Weigher 2','Spiral Chiller 1 Exit Belt','Floor Drain High Care 3','Tray Denester L4','Sauce Depositor L2 Hopper','Wash Bay Floor','Conveyor Transfer L5'])})}}
+const LOGS={incident:[],dmr:[],taste:[],concession:[],hold:[],cctv:[]};
+const INC=['Metal detector reject check missed at 06:00, line stopped and product re-checked.','Chiller 3 temperature above 5°C for 25 minutes, product assessed and released.','Allergen changeover swab failed on L4, re-cleaned and passed.','Glass breakage in goods-in, area cleaned and checked.','Label misprint on use-by date, 140 packs reworked.'];
+const DMR=['Film rolls damaged in delivery, 6 rolls rejected.','Sauce delivery above 8°C on arrival, rejected.','Trays cracked in outer cases, 2 pallets returned.'];
+const CON=['Rice weight running 3 g under spec, concession for 1 shift.','Alternative supplier onions used, approved by technical.'];
+const HOLD=['Cottage Pie batch held pending seal integrity check.','Pilau Rice held pending Listeria re-test.','Chicken Katsu held, sauce viscosity out of spec.'];
+const CCTV=['Operative not washing hands on re-entry to high care.','Tray placed on floor before loading onto line.','Hair net not covering hair fully on L3.','Hand sanitiser station bypassed at shift change.'];
+for(const d of DAYS){
+  if(rnd()<.45)LOGS.incident.push({date:d,ref:'INC-'+ri(2100,2999),txt:pick(INC),own:pick(OWNERS),crit:rnd()<.3});
+  if(rnd()<.3)LOGS.dmr.push({date:d,ref:'DMR-'+ri(800,999),txt:pick(DMR),own:'Goods-in Manager'});
+  LOGS.taste.push({date:d,ref:'TP-'+d.slice(5).replace('-',''),txt:rnd()<.15?pick(PRODUCTS)+' failed on texture, re-tasted next batch':'All products passed',own:'QA Manager',fail:false});
+  if(rnd()<.25)LOGS.concession.push({date:d,ref:'CON-'+ri(300,399),txt:pick(CON),own:'Technical Manager'});
+  if(rnd()<.35)LOGS.hold.push({date:d,ref:'OH-'+ri(500,699),txt:pick(HOLD),own:pick(OWNERS)});
+  for(let k=ri(0,2);k>0;k--)LOGS.cctv.push({date:d,ref:'CCTV-'+ri(1000,1999),txt:pick(CCTV),own:pick(OWNERS)});
+}
+LOGS.taste.forEach(t=>t.fail=!t.txt.startsWith('All'));
+const FILES=[
+ {n:'Complaints export (yesterday).xlsx',ic:'XLS',to:'Complaints',src:'PC download'},
+ {n:'Complaints export (today).xlsx',ic:'XLS',to:'Complaints',src:'PC download'},
+ {n:'ALS OOS results.xlsx',ic:'XLS',to:'Microbiological',src:'PC download'},
+ {n:'Incident Log.xlsx',ic:'SP',to:'Incidents',src:'SharePoint'},
+ {n:'DMR Log.xlsx',ic:'SP',to:'Incidents',src:'SharePoint'},
+ {n:'Management Taste Panel Log.xlsx',ic:'SP',to:'Score card',src:'SharePoint'},
+ {n:'Concession Log.xlsx',ic:'XLS',to:'Holds & concessions',src:'Local drive'},
+ {n:'On Hold Log.xlsx',ic:'XLS',to:'Holds & concessions',src:'Local drive'},
+ {n:'CCTV daily report.xlsx',ic:'SP',to:'CCTV',src:'SharePoint'}];
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);const S={fq:'G',fs:'A',loaded:false,t0:0};
+$('files').innerHTML=FILES.map((f,i)=>`<div class="file" id="f${i}"><span class="ic">${f.ic}</span><span>${f.n}</span><span class="to">${f.src}</span></div>`).join('');
+const weekdays=DAYS.filter(d=>d>'2026-11-30');
+$('date').innerHTML=weekdays.map(d=>`<option value="${d}">${nice(d)}</option>`).join('');$('date').value='2026-12-11';
+document.querySelectorAll('.rag').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));S[g.dataset.k]=b.dataset.v;if(S.built)build()});
+['date','fqd','fsd','ly','mi'].forEach(id=>$(id).addEventListener('input',()=>{if(S.built)build()}));
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)}
+$('load').onclick=async()=>{$('load').disabled=true;S.t0=performance.now();
+  for(let i=0;i<FILES.length;i++){const el=$('f'+i);el.classList.add('in','flash');$('log').textContent='Reading '+FILES[i].n+'…';await new Promise(r=>setTimeout(r,170));el.classList.remove('flash');el.classList.add('done');el.querySelector('.to').textContent='→ '+FILES[i].to}
+  $('log').textContent='9 files recognised and routed to 6 sections.';S.loaded=true;['build'].forEach(id=>$(id).disabled=false);$('log2').textContent='Ready. Press Build report.';};
+$('build').onclick=()=>{build(true)};
+$('print').onclick=()=>print();
+$('copy').onclick=async()=>{const h=$('report').innerHTML;try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([$('report').innerText],{type:'text/plain'})})]);toast('Copied. Paste it straight into an Outlook email.')}catch(e){const r=document.createRange();r.selectNodeContents($('report'));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges();toast('Copied to clipboard.')}};
+
+/* ---------- report ---------- */
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const ragCell=v=>{const c={R:['#c00000','RED'],A:['#c78a00','AMBER'],G:['#00873e','GREEN']}[v];return `<td class="c" style="font-weight:700;color:${c[0]}">${c[1]}</td>`};
+function build(fresh){
+  const d=$('date').value, dd=new Date(d+'T12:00:00');
+  const sun=new Date(dd);sun.setDate(dd.getDate()-dd.getDay());const ws=sun.toISOString().slice(0,10);
+  const yesterday=new Date(dd);yesterday.setDate(dd.getDate()-1);const yd=yesterday.toISOString().slice(0,10);
+  // compare exports: yesterday's export holds tickets up to the previous day, today's export holds tickets up to the reporting day
+  const exportY=TICKETS.filter(t=>t.date<=yd), exportT=TICKETS.filter(t=>t.date<=d);
+  const seen=new Set(exportY.map(t=>t.id)); const fresh_=exportT.filter(t=>!seen.has(t.id));
+  const wtd=exportT.filter(t=>t.date>=ws);
+  const fb=fresh_.filter(t=>t.sub==='FOOD FOREIGN BODY').length, fbw=wtd.filter(t=>t.sub==='FOOD FOREIGN BODY').length;
+  const ly=+$('ly').value||0, mi=$('mi').value===''?'':+$('mi').value;
+  const m=MICRO.filter(r=>r.date===d);
+  const path=m.filter(r=>r.point==='MANDS'&&PATHS.includes(r.test));
+  const lis=m.filter(r=>r.test==='Listeria spp.'&&r.point!=='LISTSWAB');
+  const L=(res,pt)=>lis.filter(r=>(res==='C'?r.res==='Detected':r.res==='Presumptive')&&r.point===pt);
+  const sw=m.filter(r=>r.point==='LISTSWAB');
+  const swc=k=>sw.filter(r=>k==='DP'||k==='PC'?r.code.startsWith(k):r.zone===k).length;
+  const day=k=>LOGS[k].filter(r=>r.date===d);
+  const tp=day('taste')[0];
+  const list=a=>a.length?a.map(r=>esc(r.desc)+(r.sp?' ('+esc(r.sp)+')':'')).join('<br>'):'None';
+  const byDay=[];for(let i=0;i<7;i++){const x=new Date(sun);x.setDate(sun.getDate()+i);const k=x.toISOString().slice(0,10);byDay.push({k,n:k<=d?TICKETS.filter(t=>t.date===k).length:null,lab:'SMTWTFS'[i]})}
+  const rows=(arr,cols)=>arr.length?arr.map(r=>'<tr>'+cols.map(c=>`<td>${esc(r[c])}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${cols.length}" class="c">None reported</td></tr>`;
+  const inc=[...day('incident').map(r=>({...r,src:r.crit?'Incident (critical)':'Incident'})),...day('dmr').map(r=>({...r,src:'DMR'}))];
+  const hc=[...day('hold').map(r=>({...r,src:'On hold'})),...day('concession').map(r=>({...r,src:'Concession'}))];
+  const mxd=Math.max(1,...byDay.map(b=>b.n||0));
+  const W=480,H=160,pl=34,pb=26,pt=22,pw=W-pl-10,ph=H-pt-pb,bw=pw/7;
+  const bars=byDay.map((b,i)=>{const x=pl+i*bw+bw*.2,w=bw*.6;if(b.n===null)return `<text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="11" font-weight="700">${b.lab}</text>`;const h=ph*b.n/mxd,y=pt+ph-h;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${b.k===d?'#3b37b8':'#a9a7ee'}" rx="3"/><text x="${x+w/2}" y="${y-4}" text-anchor="middle" font-size="11" font-weight="800">${b.n}</text><text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="11" font-weight="700">${b.lab}</text>`}).join('');
+  const chart=`<div class="chartbox"><span class="t">New complaints by day · week commencing ${new Date(ws+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span><svg viewBox="0 0 ${W} ${H}" width="100%" style="font-family:Inter,Arial,sans-serif"><rect x="${pl}" y="${pt}" width="${pw}" height="${ph}" fill="none" stroke="#000" stroke-width="1.5"/>${bars}<line x1="${pl}" y1="${pt+ph}" x2="${pl+pw}" y2="${pt+ph}" stroke="#000" stroke-width="2"/><line x1="${pl}" y1="${pt}" x2="${pl}" y2="${pt+ph}" stroke="#000" stroke-width="2"/><text x="${pl-6}" y="${pt+ph}" text-anchor="end" font-size="11" font-weight="700">0</text><text x="${pl-6}" y="${pt+8}" text-anchor="end" font-size="11" font-weight="700">${mxd}</text></svg></div>`;
+  $('report').innerHTML=`
+  <h3>Tier 3 KPI Report · ${nice(d)}</h3>
+  <table><tr><th style="width:26%">Score card</th><th class="c" style="width:14%">Daily score</th><th>Key drivers</th></tr>
+  <tr><td>Food quality</td>${ragCell(S.fq)}<td>${esc($('fqd').value)||'&nbsp;'}</td></tr>
+  <tr><td>Food safety</td>${ragCell(S.fs)}<td>${esc($('fsd').value)||'&nbsp;'}</td></tr>
+  <tr><td>Management taste panel</td><td class="c" style="font-weight:700;color:${tp&&tp.fail?'#c00000':'#00873e'}">${tp&&tp.fail?'FAIL':'PASS'}</td><td>${esc(tp?tp.txt:'No panel recorded')}</td></tr></table>
+  <h3>Complaints</h3>
+  <table><tr><th class="c">New today</th><th class="c">WTD No</th><th class="c">LY No (WTD)</th><th class="c">Foreign body (today / WTD)</th><th class="c">Missing ingredient</th></tr>
+  <tr><td class="c"><b>${fresh_.length}</b></td><td class="c"><b>${wtd.length}</b></td><td class="c">${ly}</td><td class="c">${fb} / ${fbw}</td><td class="c">${mi===''?'&ndash;':mi}</td></tr></table>
+  <table><tr><th style="width:20%">Type</th><th style="width:30%">Product</th><th style="width:50%">Complaint details</th></tr>${fresh_.length?fresh_.map(t=>`<tr><td>${esc(t.cat)}</td><td>${esc(t.prod)}</td><td>${esc(t.det)} <span style="color:#666">(${t.id})</span></td></tr>`).join(''):'<tr><td colspan="3" class="c">No new complaints</td></tr>'}</table>
+  ${chart}
+  <h3>Microbiological</h3>
+  <table><tr><th style="width:26%">Pathogen product</th><td colspan="2">${path.length?path.map(r=>esc(r.test)+' · '+esc(r.res)+' · '+esc(r.desc)).join('<br>'):'None'}</td></tr>
+  <tr><th rowspan="2">Listeria</th><th style="width:37%">Confirmed product</th><th>Confirmed components</th></tr>
+  <tr><td>${list(L('C','MANDS'))}</td><td>${list(L('C','COMPONENT'))}</td></tr>
+  <tr><th></th><th>Presumptive product</th><th>Presumptive components</th></tr>
+  <tr><td></td><td>${list(L('P','MANDS'))}</td><td>${list(L('P','COMPONENT'))}</td></tr></table>
+  <table><tr><th>Listeria swabs</th><th class="c">FC</th><th class="c">Indirect FC</th><th class="c">Non-FC</th><th class="c">DP</th><th class="c">PC</th></tr>
+  <tr><td>Positives</td>${['FC','IFC','NFC','DP','PC'].map(k=>`<td class="c" style="font-weight:700;color:${swc(k)?'#c00000':'#00873e'}">${swc(k)}</td>`).join('')}</tr></table>
+  ${sw.length?'<table><tr><th style="width:18%">Swab</th><th style="width:12%">Zone</th><th>Location</th></tr>'+sw.map(r=>`<tr><td>${r.code}</td><td>${r.zone}</td><td>${esc(r.desc)}</td></tr>`).join('')+'</table>':''}
+  <h3>Incidents &amp; non-conformances</h3>
+  <table><tr><th style="width:18%">Source</th><th style="width:12%">Ref</th><th>Detail</th><th style="width:20%">Owner</th></tr>${rows(inc,['src','ref','txt','own'])}</table>
+  <h3>Holds &amp; concessions</h3>
+  <table><tr><th style="width:18%">Source</th><th style="width:12%">Ref</th><th>Detail</th><th style="width:20%">Owner</th></tr>${rows(hc,['src','ref','txt','own'])}</table>
+  <h3>CCTV non-conformances</h3>
+  <table><tr><th style="width:12%">Ref</th><th>Observation</th><th style="width:22%">Responsible manager</th></tr>${rows(day('cctv'),['ref','txt','own'])}</table>`;
+  if(fresh){const r=$('report');r.classList.remove('fresh');void r.offsetWidth;r.classList.add('fresh');
+    const secs=((performance.now()-S.t0)/1000);$('timer').textContent='✓ Built '+(secs<60?Math.max(1,Math.round(secs))+' seconds':Math.round(secs/60)+' min')+' after loading the files';
+    $('report').scrollIntoView({behavior:'smooth',block:'start'})}
+  S.built=true;$('copy').disabled=false;$('print').disabled=false;$('log2').textContent='Change the date or inputs and the report updates instantly.';
+}
+</script>
+</body>
+</html>
